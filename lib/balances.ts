@@ -2,6 +2,7 @@ import { Address, createClient } from "viem";
 import { baseSepolia } from "viem/chains";
 import { chains, SupportedChainId, SupportedChains, transports } from "./chains";
 import { getBalance } from "viem/actions";
+import { withTimeout } from "./utils/with-timeout";
 
 const BALANCE_CHAINS = process.env.NODE_ENV === "production"
   ? chains.filter(c => c.id !== baseSepolia.id)
@@ -39,7 +40,7 @@ export function toChainBalances(cs: SupportedChains, settled: PromiseSettledResu
 }
 
 export async function getBalances(address: Address) {
-  const balancePromises = clients.map(c => getBalance(c, { address }));
+  const balancePromises = clients.map(c => withTimeout(getBalance(c, { address }), 8_000));
   const settled = await Promise.allSettled(balancePromises)
   return toChainBalances(BALANCE_CHAINS, settled);
 }
