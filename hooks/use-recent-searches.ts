@@ -10,7 +10,7 @@ type RecentSearch = {
 }
 
 const KEY = "ledgerlens:recent-searches";
-const MAX_LENGTH = 8;
+export const MAX_LENGTH = 8;
 const STORAGE_EVENT = "storage";
 const RECENTS_EVENT = "ledgerlens:recent"
 
