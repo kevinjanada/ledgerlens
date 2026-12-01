@@ -1,0 +1,20 @@
+{
+  "hash": "0x444afba5092f6c98d78f31cb490b3dc36781d432fada4dc610f39e8c755f564f",
+  "from": {
+    "hash": "0x7e2dE15693687bB6303A38cAB9d52eDb5871951f",
+    "ens_domain_name": null,
+    "is_contract": false
+  },
+  "to": {
+    "hash": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+    "ens_domain_name": "vitalik.eth",
+    "is_contract": true
+  },
+  "value": "500000000000000",
+  "timestamp": "2026-11-29T20:11:35.000000Z",
+  "status": "ok",
+  "fee": { "type": "actual", "value": "3086745636880" },
+  "method": "0x48656c6c",
+  "block_number": 26523222,
+  "transaction_types": ["coin_transfer", "contract_call"]
+}
