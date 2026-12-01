@@ -1,10 +1,10 @@
 import { Balances } from "@/components/balances";
-import { getAddress } from "viem";
+import { notFound } from "next/navigation";
+import { getAddress, isAddress } from "viem";
 
 export default async function AddressPage({ params }: PageProps<"/address/[address]">) {
   const { address } = await params;
-
-  try {
+  if (isAddress(address)) {
     const validAddress = getAddress(address);
     return (
       <div className="flex flex-col flex-1 items-center justify-center font-sans bg-background text-foreground">
@@ -13,7 +13,7 @@ export default async function AddressPage({ params }: PageProps<"/address/[addre
         </main>
       </div>
     )
-  } catch (err) {
-    return <>Invalid Address</>
+  } else {
+    return notFound();
   }
 }
