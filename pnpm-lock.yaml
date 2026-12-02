@@ -4,6 +4,9 @@ dependencies:
   '@tanstack/react-query':
     specifier: ^5.108.2
     version: 5.108.2(@types/react@19.3.0)(react@19.3.0)
+  '@web3icons/react':
+    specifier: ^4.1.28
+    version: 4.1.28(react@19.3.0)
   class-variance-authority:
     specifier: ^0.7.1
     version: 0.7.1
@@ -3323,6 +3326,19 @@ packages:
       - immer
       - react
       - use-sync-external-store
+    dev: false
+
+  /@web3icons/common@0.11.57:
+    resolution: {integrity: sha512-NfMBtchsM+W2ER/tvPl4oI5/ONB/zFgogIhPjr4d/ynkCDzGUnaDaLlrn3bqCASYBwghIFlijM49BoQnS3fF0A==}
+    dev: false
+
+  /@web3icons/react@4.1.28(react@19.3.0):
+    resolution: {integrity: sha512-NxQin7myfDp2bsXrzALvRUaFZuocsYXojCKHUDl5LU1R8Ax2rH2oGxseFN7Dr4g/OUDCQmh/xWbiudwOozNNfw==}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+    dependencies:
+      '@web3icons/common': 0.11.57
+      react: 19.3.0
     dev: false
 
   /abitype@1.2.3(typescript@5.9.3)(zod@4.6.7):
