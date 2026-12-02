@@ -163,16 +163,15 @@ export function TxList({ address, initialPage }: { address: Address, initialPage
           })}
         </ul>
       )}
-      {/* TODO(wiring): infinite scroll — "Load more" button doubling as IntersectionObserver sentinel goes here. */}
       {hasNextPage ? (
         <div className="mt-4 flex flex-col items-center gap-2">
-          {isFetchNextPageError && <p className="text-sm text-destructive">Couldn't load more transactions.</p>}
+          {isFetchNextPageError && <p className="text-sm text-destructive">{"Couldn't load more transactions."}</p>}
           <Button ref={sentinelRef} variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
             {isFetchingNextPage ? "Loading…" : isFetchNextPageError ? "Retry" : "Load more"}
           </Button>
         </div>
       ) : rows.length > 0 && (
-        <p className="mt-4 text-center text-sm text-muted-foreground">That's all the transactions.</p>
+        <p className="mt-4 text-center text-sm text-muted-foreground">{"That's all the transactions."}</p>
       )}
     </TxCard>
   );

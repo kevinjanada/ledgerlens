@@ -19,6 +19,10 @@ export type TxPage = {
   nextPageParams: PageParams | null; // null = last page
 };
 
+// Raw response as we assume it: each item has at least Tx's fields (plus ~10 KB we drop).
+// TODO(day5): replace with a zod schema, which also checks this at runtime.
+type RawTxPage = { items: Tx[]; next_page_params: PageParams | null };
+
 export class GetTxError extends Error {
   constructor(message: string) {
     super(message);
@@ -36,9 +40,9 @@ export async function getTransactions(address: Address, pageParam?: PageParams):
   if (!res.ok) {
     throw new GetTxError(`getTransactions failed (${res.status}) for ${address}`);
   }
-  const body = await res.json(); // TODO(day5): parse with zod
+  const body: RawTxPage = await res.json(); // trusted, not checked — TODO(day5): parse with zod
 
-  const items = body.items.map((t: any): Tx => ({
+  const items = body.items.map((t): Tx => ({
     hash: t.hash,
     from: { hash: t.from.hash },
     to: t.to ? { hash: t.to.hash } : null,

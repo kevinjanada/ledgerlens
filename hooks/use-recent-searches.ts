@@ -1,4 +1,4 @@
-import { useState, useEffect, useSyncExternalStore, useMemo } from "react";
+import { useSyncExternalStore, useMemo } from "react";
 import { isAddressEqual, Address } from 'viem';
 
 // TODO: use zod for validation
@@ -60,8 +60,8 @@ const parseRecents = (raw: string | null): Array<RecentSearch> => {
     const ret = JSON.parse(raw);
     if (!Array.isArray(ret)) return [];
     return ret
-  } catch (err) {
-    return [];
+  } catch {
+    return []; // corrupt JSON in storage: start fresh
   }
 }
 
