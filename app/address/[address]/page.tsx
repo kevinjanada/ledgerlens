@@ -1,5 +1,6 @@
 import { Balances } from "@/components/balances";
 import { Transactions } from "@/components/transactions";
+import { TxListSkeleton } from "@/components/tx-list";
 import { notFound } from "next/navigation";
 import { getAddress, isAddress } from "viem";
 import { Suspense } from "react";
@@ -12,7 +13,7 @@ export default async function AddressPage({ params }: PageProps<"/address/[addre
       <div className="flex flex-col flex-1 items-center font-sans bg-background text-foreground">
         <main className="flex flex-1 flex-col gap-6 w-full max-w-3xl py-12 px-4 sm:px-8">
           <Balances address={validAddress} />
-          <Suspense fallback={<p>Loading transactions...</p>}>
+          <Suspense fallback={<TxListSkeleton />}>
             <Transactions address={validAddress} />
           </Suspense>
         </main>
