@@ -105,8 +105,13 @@ export function TxList({ address, items }: { address: Address, items: Tx[] }) {
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     {tx.status === "error" && <Badge variant="destructive">Failed</Badge>}
-                    {/* Fixed UTC string: identical on server and client, so no hydration mismatch. */}
-                    <time dateTime={tx.timestamp} className="whitespace-nowrap">{formatUtc(tx.timestamp)} UTC</time>
+                    {tx.timestamp === null ? (
+                      // Still in the mempool: Blockscout has no block, so no timestamp or status yet.
+                      <Badge variant="outline">Pending</Badge>
+                    ) : (
+                      // Fixed UTC string: identical on server and client, so no hydration mismatch.
+                      <time dateTime={tx.timestamp} className="whitespace-nowrap">{formatUtc(tx.timestamp)} UTC</time>
+                    )}
                   </span>
                 </div>
               </li>

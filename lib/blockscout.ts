@@ -5,8 +5,8 @@ export type Tx = {
   from: { hash: Address };
   to: { hash: Address } | null;
   value: string;
-  timestamp: string; // iso string
-  status: "ok" | "error";
+  timestamp: string | null; // ISO string; null while the tx is pending in the mempool
+  status: "ok" | "error" | null; // null while pending
   fee: { value: string };
 };
 
