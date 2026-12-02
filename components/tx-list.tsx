@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Tx } from "@/lib/blockscout";
+import { getTransactions, PageParams, TxPage } from "@/lib/blockscout";
 import { toTxView, type TxKind } from "@/lib/tx";
 import { formatBalance } from "@/lib/utils/format-balance";
 import { truncateAddress } from "@/lib/utils/truncate-address";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
 import Link from "next/link";
 import React from "react";
@@ -31,7 +32,7 @@ const KIND_BADGE: Record<TxKind, { label: string; variant: "secondary" | "outlin
   create: { label: "CREATE", variant: "outline" },
 };
 
-export function TxList({ address, items }: { address: Address, items: Tx[] }) {
+export function TxList({ address, initialPage }: { address: Address, initialPage: TxPage }) {
   const handleClick = (e: React.MouseEvent<HTMLUListElement>) => {
     if (!(e.target instanceof Element)) return;
 
@@ -59,10 +60,35 @@ export function TxList({ address, items }: { address: Address, items: Tx[] }) {
     }
   }
 
-  // One view per tx, computed once; drop rows this wallet isn't part of.
-  const rows = items
+
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({
+    queryKey: ["txs", address],
+    queryFn: ({ pageParam }) => getTransactions(address, pageParam ?? undefined),
+    initialPageParam: null as PageParams | null,
+    getNextPageParam: last => last.nextPageParams,
+    initialData: { pages: [initialPage], pageParams: [null] },
+    staleTime: 60_000,
+  });
+
+  const seen = new Set<string>();
+  const rows = data.pages
+    .flatMap(page => page.items)
+    .filter(tx => !seen.has(tx.hash) && seen.add(tx.hash))
     .map(tx => ({ tx, view: toTxView(tx, address) }))
     .filter(({ view }) => view.involvesWallet);
+
+  const sentinelRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && fetchNextPage(),
+      { rootMargin: "400px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   return (
     <TxCard>
@@ -138,6 +164,16 @@ export function TxList({ address, items }: { address: Address, items: Tx[] }) {
         </ul>
       )}
       {/* TODO(wiring): infinite scroll — "Load more" button doubling as IntersectionObserver sentinel goes here. */}
+      {hasNextPage ? (
+        <div className="mt-4 flex flex-col items-center gap-2">
+          {isFetchNextPageError && <p className="text-sm text-destructive">Couldn't load more transactions.</p>}
+          <Button ref={sentinelRef} variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+            {isFetchingNextPage ? "Loading…" : isFetchNextPageError ? "Retry" : "Load more"}
+          </Button>
+        </div>
+      ) : rows.length > 0 && (
+        <p className="mt-4 text-center text-sm text-muted-foreground">That's all the transactions.</p>
+      )}
     </TxCard>
   );
 }

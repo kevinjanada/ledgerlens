@@ -10,6 +10,15 @@ export type Tx = {
   fee: { value: string };
 };
 
+const PAGE_SIZE = 10;
+
+export type PageParams = Record<string, string | number>;
+
+export type TxPage = {
+  items: Tx[];
+  nextPageParams: PageParams | null; // null = last page
+};
+
 export class GetTxError extends Error {
   constructor(message: string) {
     super(message);
@@ -17,12 +26,27 @@ export class GetTxError extends Error {
   }
 };
 
-export async function getTransactions(address: Address): Promise<Tx[]> {
-  const url = `https://eth.blockscout.com/api/v2/addresses/${address}/transactions`;
+export async function getTransactions(address: Address, pageParam?: PageParams): Promise<TxPage> {
+  const query = new URLSearchParams({ items_count: String(PAGE_SIZE) });
+  for (const [k, v] of Object.entries(pageParam ?? {})) query.set(k, String(v));
+
+  const url = `https://eth.blockscout.com/api/v2/addresses/${address}/transactions?${query}`;
   const res = await fetch(url)
+
   if (!res.ok) {
     throw new GetTxError(`getTransactions failed (${res.status}) for ${address}`);
   }
   const body = await res.json(); // TODO(day5): parse with zod
-  return body.items;
+
+  const items = body.items.map((t: any): Tx => ({
+    hash: t.hash,
+    from: { hash: t.from.hash },
+    to: t.to ? { hash: t.to.hash } : null,
+    value: t.value,
+    timestamp: t.timestamp,
+    status: t.status,
+    fee: { value: t.fee.value },
+  }));
+
+  return { items, nextPageParams: body.next_page_params ?? null };
 }
