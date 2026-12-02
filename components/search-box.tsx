@@ -1,6 +1,6 @@
 "use client"
 
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandList, CommandItem } from "@/components/ui/command"
+import { Command, CommandGroup, CommandInput, CommandList, CommandItem } from "@/components/ui/command"
 import { useRecentSearches } from "@/hooks/use-recent-searches";
 import { debounce } from "@/lib/utils/debounce";
 import { useMemo, useState } from "react"
@@ -13,7 +13,7 @@ export const SearchBox = () => {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const debouncedSetQuery = useMemo(() => debounce(setDebouncedQuery, 300), []); // only create once
   const resolved = useResolveInput(debouncedQuery);
-  const { recents, add, remove } = useRecentSearches();
+  const { recents, add } = useRecentSearches();
   const router = useRouter();
 
   const onValueChange = (v: string) => {
